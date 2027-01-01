@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 108" role="img" aria-label="DCH crest">
+  <defs>
+    <linearGradient id="bg_DCH" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="rim_DCH" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 4 L92 18 V52 C92 78 72 95 50 104 C28 95 8 78 8 52 V18 Z" fill="url(#rim_DCH)"/>
+  <path d="M50 9 L87 21.5 V52 C87 74.5 69.5 90 50 98.5 C30.5 90 13 74.5 13 52 V21.5 Z" fill="url(#bg_DCH)"/>
+  <path d="M50 15 L81 26 V50 C81 69.5 66.5 83.5 50 91 C33.5 83.5 19 69.5 19 50 V26 Z" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-opacity="0.45"/>
+  <path d="M35 30 H65 V48 C65 60 50 68 50 68 C50 68 35 60 35 48 Z" fill="#cbd5e1"/><circle cx="50" cy="47" r="7" fill="#0f172a"/>
+  <rect x="20" y="72" width="60" height="16" rx="4" fill="#090f1a" fill-opacity="0.86" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="50" y="83.6" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="1.6" fill="#f8fafc">DCH</text>
+</svg>

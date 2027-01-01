@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="FAST BOWL">
+  <defs>
+    <linearGradient id="pbg_fast" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#33161c"/>
+      <stop offset="100%" stop-color="#14080b"/>
+    </linearGradient>
+    <radialGradient id="spot_fast" cx="50%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#14080b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="280" fill="url(#pbg_fast)"/>
+  <rect width="240" height="280" fill="url(#spot_fast)"/>
+  <!-- subtle diagonal jersey stripes -->
+  <path d="M-20 200 L260 60 L260 95 L-20 235 Z" fill="#ef4444" opacity="0.06"/>
+  <path d="M-20 245 L260 105 L260 120 L-20 260 Z" fill="#ffffff" opacity="0.04"/>
+  <!-- athlete silhouette -->
+  <circle cx="120" cy="100" r="34" fill="#0d1526" stroke="#ef4444" stroke-width="2" stroke-opacity="0.55"/>
+  <path d="M52 260 C54 188 82 156 120 156 C158 156 186 188 188 260 Z" fill="#0d1526" stroke="#ef4444" stroke-width="2" stroke-opacity="0.45"/>
+  <path d="M98 158 L120 186 L142 158" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+  <circle cx="168" cy="112" r="11" fill="#ef4444" opacity="0.82"/><path d="M136 112 H152 M140 122 H154 M142 102 H155" stroke="#ef4444" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <rect x="70" y="218" width="100" height="28" rx="6" fill="#070c16" fill-opacity="0.82" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="120" y="236" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="1.8" fill="#ef4444">FAST BOWL</text>
+</svg>

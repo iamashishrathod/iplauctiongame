@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080d17">
+  <title>Mock IPL Auction with Friends — Live IPL Player Auction Game</title>
+  <meta name="description" content="Play Mega, Mini, Impact, Playing 11, 10, 7 & 5 IPL mock auctions online with friends in public or private rooms, smart AI bots, 5-minute trade window, and 5 legend judges.">
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png?v=46">
+  <link rel="apple-touch-icon" href="/static/assets/icon-192.png?v=46">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css?v=46">
+</head>
+<body>
+  <!-- Sticky Broadcast Header (All action buttons moved cleanly inside Menu) -->
+  <header class="topbar">
+    <button type="button" class="brand" id="btnHomeBrand">
+      <img src="/static/assets/auction_kings_logo.jpg?v=10" alt="Mock IPL Auction" class="brand-mark">
+      <div style="min-width:0;overflow:hidden;">
+        <div class="brand-title">Mock IPL Auction</div>
+        <div class="brand-sub">IPL Auction Arena</div>
+      </div>
+    </button>
+
+    <div class="topbar-center hidden" id="topbarRoomInfo">
+      <button type="button" class="room-chip" id="btnCopyRoomCode" title="Click to copy Room ID">
+        <span>ROOM</span>
+        <code id="topRoomCode">------</code>
+      </button>
+      <span class="badge badge-gold" id="topAuctionType">MEGA · 18–25</span>
+      <span class="badge badge-emerald hidden" id="topLiveBadge">LIVE</span>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="live-stats-pill" id="liveStatsPill" title="View online players and live auction rooms">
+        <span class="dot"></span>
+        <span id="liveStatsText">1 Online · 0 Live</span>
+      </button>
+      <div class="user-pill hidden" id="userPill">
+        <span id="userDisplayName">Manager</span>
+        <span class="masked" id="userMobileMasked">••••••0000</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm topbar-menu-btn" id="btnMenuToggle" aria-expanded="false" aria-controls="appMenuDrawer" title="Open auction menu">☰ Menu</button>
+    </div>
+  </header>
+
+  <!-- Hamburger Menu Drawer -->
+  <div class="menu-backdrop hidden" id="menuBackdrop"></div>
+  <aside class="menu-drawer hidden" id="appMenuDrawer" aria-label="Auction Menu">
+    <div class="menu-drawer-head">
+      <strong>Auction Menu</strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnMenuClose" aria-label="Close menu">✕</button>
+    </div>
+    <div class="menu-drawer-body">
+      <div class="menu-user-card hidden" id="menuUserCard">
+        <strong id="menuUserName">Manager</strong>
+        <span class="mono" id="menuUserMobile">••••••0000</span>
+      </div>
+      <button type="button" class="menu-item menu-item-live" id="btnMenuLiveStats">
+        <span class="live-dot-inline"></span>
+        <span id="menuLiveStatsText">Online &amp; Live Rooms</span>
+      </button>
+      <button type="button" class="menu-item" id="btnMenuSound">Sound: On</button>
+      <button type="button" class="menu-item" id="btnMenuFullscreen">Full Screen: Enter</button>
+      <label class="menu-field">
+        <span>Auctioneer Voice</span>
+        <select id="menuVoiceSelect" class="select">
+          <option value="both" selected>EN + HI (Both Languages)</option>
+          <option value="en">EN (English)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <div class="menu-big-bid-box hidden" id="menuBigBidBox" aria-label="One-time big bid jump options">
+        <span class="menu-big-bid-label">Big Bid Jump</span>
+        <div class="menu-big-bid-grid">
+          <button type="button" class="btn btn-ghost btn-sm jump-bid-btn" data-jump="0.5">+50L</button>
+          <button type="button" class="btn btn-ghost btn-sm jump-bid-btn" data-jump="1">+1Cr</button>
+          <button type="button" class="btn btn-ghost btn-sm jump-bid-btn" data-jump="2">+2Cr</button>
+          <button type="button" class="btn btn-ghost btn-sm jump-bid-btn" data-jump="5">+5Cr</button>
+        </div>
+      </div>
+      <button type="button" class="menu-item hidden" id="btnMenuPurses">All Teams Remaining Purse</button>
+      <button type="button" class="menu-item hidden" id="btnMenuShare">Share Invite Link</button>
+      <button type="button" class="menu-item" id="btnMenuTips">Auction Tips &amp; Rules</button>
+      <button type="button" class="menu-item hidden" id="btnMenuPause">Pause / Resume Auction (Host)</button>
+      <button type="button" class="menu-item hidden" id="btnMenuToggleAiBid">AI Team Bid: YES</button>
+      <button type="button" class="menu-item hidden" id="btnMenuExportPdf">Save / Export PDF</button>
+      <button type="button" class="menu-item hidden" id="btnMenuExportDocx">Save / Export Word (.docx)</button>
+      <button type="button" class="menu-item menu-item-warn hidden" id="btnMenuEndAuction">End Auction Now (Host)</button>
+      <button type="button" class="menu-item hidden" id="btnMenuBack">Back to Dashboard</button>
+      <button type="button" class="menu-item hidden" id="btnMenuChangeMode">Change Auction Type</button>
+      <button type="button" class="menu-item menu-item-danger hidden" id="btnMenuExit">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Modal: Online Players & Live Auction Rooms -->
+  <div class="modal-overlay hidden" id="liveStatsModal" role="dialog" aria-modal="true" aria-labelledby="liveStatsTitle">
+    <div class="modal-card" style="width:min(620px,100%);">
+      <div class="modal-head">
+        <h3 id="liveStatsTitle">Online Players &amp; Live Auction Rooms</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseLiveStats">✕</button>
+      </div>
+      <div id="liveStatsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: All Teams Remaining Purse -->
+  <div class="modal-overlay hidden" id="allPursesModal" role="dialog" aria-modal="true" aria-labelledby="allPursesTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="allPursesTitle">All Teams — Remaining Purse &amp; Balance</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseAllPurses">✕</button>
+      </div>
+      <div id="allPursesBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: All Teams, Players, Prices & Other Info -->
+  <div class="modal-overlay hidden" id="allTeamsInfoModal" role="dialog" aria-modal="true" aria-labelledby="allTeamsInfoTitle">
+    <div class="modal-card" style="width:min(760px,100%);">
+      <div class="modal-head">
+        <h3 id="allTeamsInfoTitle">All Teams · Players, Prices &amp; Info</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseAllTeamsInfo">✕</button>
+      </div>
+      <div class="at-filter-strip" id="allTeamsFilterStrip"></div>
+      <div id="allTeamsInfoBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Auction Tips & Rules -->
+  <div class="modal-overlay hidden" id="tipsModal" role="dialog" aria-modal="true" aria-labelledby="tipsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="tipsTitle">IPL Mock Auction Rules &amp; Winning Tips</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseTips">✕</button>
+      </div>
+      <div class="tips-content">
+        <ul>
+          <li><strong>Mandatory Squad Balance:</strong> Every team must target at least <strong>1 WK</strong>, <strong>5 BOWL + ALL</strong>, and maximum <strong>8 OS</strong> (overseas) players.</li>
+          <li><strong>Recommended Core:</strong> Build at least <strong>5 BAT</strong> and <strong>2 ALL</strong> with both <strong>Fast</strong> and <strong>Spin</strong> options so the 5 Legend Judges score you higher.</li>
+          <li><strong>Marquee Set 01 (₹5.00 Cr Base):</strong> The first 10 superstars arrive first — manage purse wisely!</li>
+          <li><strong>5-Minute Trade Window:</strong> After the auction ends (or when all squads fill), swap players or cash with other teams before locking final C/VC &amp; Likely XI.</li>
+          <li><strong>5 Legend Judges:</strong> Aakash Chopra (Strategy), ABD (Squad), Suresh Raina (Management), Irfan Pathan (Bowling), Sachin Tendulkar (Batting).</li>
+          <li><strong>Low Purse Siren:</strong> Alerts repeat every 2.5 minutes if your remaining purse drops to ₹15 Cr or below while slots are open.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Resume Auction or Create New Auction -->
+  <div class="modal-overlay hidden" id="resumeAuctionModal" role="dialog" aria-modal="true" aria-labelledby="resumeAuctionTitle">
+    <div class="modal-card" style="width:min(520px,100%);">
+      <div class="modal-head">
+        <h3 id="resumeAuctionTitle">Resume Your Auction?</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseResumeModal">✕</button>
+      </div>
+      <p id="resumeAuctionSubtitle" style="font-size:13px;color:var(--text-secondary);margin:0 0 12px;">
+        Choose whether to continue your active auction room or start a brand-new auction.
+      </p>
+      <div id="resumeAuctionBody"></div>
+      <div class="resume-modal-actions">
+        <button type="button" class="btn btn-emerald" id="btnResumeContinue">Continue / Resume Auction</button>
+        <button type="button" class="btn btn-gold" id="btnResumeCreateNew">Create New Auction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Select Team to Join Room -->
+  <div class="modal-overlay hidden" id="joinTeamModal" role="dialog" aria-modal="true" aria-labelledby="joinModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="joinModalTitle">Room Ready — Pick Your Team</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseJoinModal">✕</button>
+      </div>
+      <div id="joinStep2">
+        <div style="margin-bottom: 12px;">
+          <div style="font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;">Unlocked Room</div>
+          <div id="joinRoomMeta" style="font-weight: 700; font-size: 15px; margin-top: 2px;"></div>
+        </div>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="joinOwnerName">Owner Name</label>
+          <input type="text" id="joinOwnerName" class="input" maxlength="32" placeholder="Your team owner name">
+        </div>
+        <div class="field" style="margin-bottom: 14px;">
+          <label>Select Available Team</label>
+          <div class="team-picker" id="joinTeamPicker" style="grid-template-columns: repeat(4, minmax(0, 1fr));"></div>
+        </div>
+        <button type="button" class="btn btn-emerald btn-block" id="btnConfirmJoin">Join Auction Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View 1: Landing & Mobile Number Login -->
+  <main id="viewLogin" class="hero-band">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <section class="login-card" aria-label="Mobile login">
+        <div class="login-card-header">
+          <img src="/static/assets/auction_kings_logo.jpg?v=10" alt="Mock IPL Auction with Friends" class="login-gavel">
+          <div>
+            <h2>Player Login</h2>
+            <p>Sign in with your mobile number only</p>
+          </div>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field" style="margin-bottom: 14px;">
+            <label for="loginMobile">Mobile Number</label>
+            <div class="phone-input-wrap">
+              <span class="phone-prefix">+91</span>
+              <input type="tel" id="loginMobile" inputmode="numeric" maxlength="10" placeholder="9876543210" autocomplete="tel" required>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom: 18px;">
+            <label for="loginName">Manager Name (Optional)</label>
+            <input type="text" id="loginName" class="input" maxlength="28" placeholder="e.g., Ashu, Rohit, Vikram">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btnLoginSubmit">Create an Auction</button>
+          <div class="login-or-divider"><span>OR</span></div>
+          <button type="button" class="btn btn-ghost btn-block btn-guest-login" id="btnGuestLogin">Play as a Guest</button>
+          <p class="guest-login-hint">Instant access — no mobile number needed</p>
+          <p id="loginError" style="color: #fca5a5; font-size: 12.5px; margin: 10px 0 0;"></p>
+        </form>
+      </section>
+
+      <!-- Join With Room ID (placed on Landing Page directly below Login) -->
+      <section class="panel landing-join-card" aria-label="Join with room ID">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Join With Room ID</h2>
+            <p class="panel-sub">Enter Room ID (+ password if private). Public rooms don't need a password.</p>
+          </div>
+        </div>
+
+        <form id="joinPreviewForm">
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="joinRoomCode">Room ID</label>
+            <input type="text" id="joinRoomCode" class="input mono" placeholder="e.g., ASH7K2" required maxlength="12" style="text-transform: uppercase;">
+          </div>
+          <div class="field" style="margin-bottom: 14px;">
+            <label for="joinRoomPassword">Room Password (leave blank for Public room)</label>
+            <input type="password" id="joinRoomPassword" class="input" placeholder="Private room password" maxlength="40">
+          </div>
+          <button type="submit" class="btn btn-ghost btn-block" id="btnUnlockRoom">Unlock / Check Room</button>
+          <p id="joinLandingHint" style="color: #fcd34d; font-size: 12px; margin: 8px 0 0;"></p>
+        </form>
+      </section>
+
+      <div class="hero-specs">
+        <div>
+          <div class="hero-spec-val" id="specMegaMax">18–25</div>
+          <div class="hero-spec-label">Mega Min–Max</div>
+        </div>
+        <div>
+          <div class="hero-spec-val" id="specMiniMax">14–18</div>
+          <div class="hero-spec-label">Mini Min–Max</div>
+        </div>
+        <div>
+          <div class="hero-spec-val" id="specPlayerCount">240</div>
+          <div class="hero-spec-label">Auction Players</div>
+        </div>
+        <div>
+          <div class="hero-spec-val" id="specTeamCount">10</div>
+          <div class="hero-spec-label">Franchises</div>
+        </div>
+      </div>
+
+      <section class="hero-intro">
+        <div class="hero-kicker">Public &amp; Private Rooms · 5 AI Difficulties · 5 Legend Judges</div>
+        <h1 class="hero-title">Mock IPL Auction with Friends</h1>
+        <p class="hero-copy">
+          Host or join live IPL mock auctions with friends online across 7 formats — Mega, Mini, Impact,
+          Playing 11, 10, 7 &amp; 5. Starts with Marquee Set 01 (₹5 Cr base) followed by rotating 10-player sets.
+          Open franchises are filled by smart AI owners across Easy to Legend difficulty!
+        </p>
+      </section>
+
+      <!-- Landing Info Below: Example Auction + About IPL Mock Auction -->
+      <section class="landing-info-grid" aria-label="About and example auction guide">
+        <article class="landing-info-card">
+          <h3>Example Auction — How to Bid</h3>
+          <ol class="example-steps">
+            <li><strong>Player Enters:</strong> e.g. <em>Virat Kohli</em> (Marquee Set 01, Base <strong>₹5.00 Cr</strong>).</li>
+            <li><strong>Raise Paddle:</strong> Tap <strong>Raise Paddle</strong> to bid ₹5.00 Cr, or use <strong>+50L / +1Cr / +2Cr / +5Cr</strong> jump buttons.</li>
+            <li><strong>Clock Countdown:</strong> Rival friends &amp; AI raise bids. When clock hits <em>Going Once → Going Twice</em> and stops, player is <strong>SOLD!</strong></li>
+            <li><strong>Auto-End &amp; Trades:</strong> When squads fill, a <strong>5-minute Trade Window</strong> opens, then <strong>5 Legend Judges</strong> crown the Champion!</li>
+          </ol>
+        </article>
+        <article class="landing-info-card">
+          <h3>About IPL Mock Auction</h3>
+          <p>
+            <strong>Mock IPL Auction with Friends</strong> brings the real franchise war-room feel to your phone and laptop.
+            Build a balanced squad with at least <strong>1 WK</strong>, <strong>5 BOWL+ALL</strong>, and up to <strong>8 OS</strong> players,
+            track team weaknesses, compare <strong>Biggest Buys</strong> and <strong>Likely XI</strong> across all 10 teams,
+            and get scored by <strong>Aakash Chopra, AB de Villiers (ABD), Suresh Raina, Irfan Pathan &amp; Sachin Tendulkar</strong>.
+          </p>
+        </article>
+      </section>
+      <div class="landing-bottom-credit">Design by Ashu Banjara</div>
+    </div>
+  </main>
+
+  <!-- View 1.5: Choose Auction Format Page (Shown right after Login) -->
+  <main id="viewModeSelect" class="container hidden">
+    <section class="mode-page-wrap">
+      <div class="resume-choice-banner hidden" id="resumeAuctionBanner">
+        <div class="resume-choice-banner-left">
+          <img id="resumeBannerLogo" src="/static/assets/auction_kings_logo.jpg?v=10" alt="Team logo">
+          <div style="min-width:0;">
+            <div class="resume-choice-kicker" id="resumeBannerKicker">Active Auction Room Found</div>
+            <div class="resume-choice-title" id="resumeBannerTitle">—</div>
+            <div class="resume-choice-meta" id="resumeBannerMeta"></div>
+          </div>
+        </div>
+        <div class="resume-choice-actions">
+          <button type="button" class="btn btn-emerald btn-sm" id="btnBannerResume">Continue / Resume Auction</button>
+          <button type="button" class="btn btn-gold btn-sm" id="btnBannerNew">Create New Auction</button>
+        </div>
+      </div>
+      <div class="mode-page-head">
+        <div class="mode-page-kicker">Step 1 · Choose Format</div>
+        <h1>Select Auction Type</h1>
+        <p>All teams target <strong>min 1 WK</strong> &amp; <strong>min 5 BOWL+ALL</strong>. Overseas limits depend on format (<strong>8 / 5 / 4 / 3 / No Limit</strong>). Select a format and tap <strong>Start Auction</strong>.</p>
+      </div>
+
+      <div class="mode-select-grid" id="modeSelectGrid" role="radiogroup" aria-label="Auction formats">
+        <button type="button" class="mode-card selected" data-pick-mode="mega" role="radio" aria-checked="true">
+          <div class="mode-card-top">
+            <span class="badge badge-gold">MEGA</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Mega Auction</h2>
+          <div class="mode-card-purse mono">₹130 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>18–25 players</strong> · Pool: <strong>240 players</strong></li>
+            <li>Overseas Limit: <strong>Max 8 OS</strong></li>
+            <li>Retain up to <strong>4 players</strong> (₹25, ₹18, ₹15, ₹10 Cr)</li>
+            <li>5 Legend Judges · <strong>200 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="mini" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-emerald">MINI</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Mini Auction</h2>
+          <div class="mode-card-purse mono">₹130 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>14–18 players</strong> · Pool: <strong>240 players</strong></li>
+            <li>Overseas Limit: <strong>Max 8 OS</strong></li>
+            <li><strong>Retain &amp; Auction</strong>: up to 10 (₹25..5 Cr)</li>
+            <li>5 Legend Judges · <strong>170 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="impact" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-gold">IMPACT</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Impact Auction</h2>
+          <div class="mode-card-purse mono">₹110 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>16 players</strong> · Pool: <strong>180 players</strong></li>
+            <li>Overseas Limit: <strong>Max 5 OS</strong></li>
+            <li><strong>Fresh Auction</strong> — XI + Impact Sub</li>
+            <li>5 Legend Judges · <strong>190 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="playing11" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-amber">PLAYING 11</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Playing 11 Auction</h2>
+          <div class="mode-card-purse mono">₹100 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>11 players</strong> · Pool: <strong>125 players</strong></li>
+            <li>Overseas Limit: <strong>Max 4 OS</strong></li>
+            <li><strong>Fresh Auction</strong> — starting Playing XI</li>
+            <li>5 Legend Judges · <strong>140 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="playing10" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-emerald">PLAYING 10</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Playing 10 Auction</h2>
+          <div class="mode-card-purse mono">₹90 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>10 players</strong> · Pool: <strong>110 players</strong></li>
+            <li>Overseas Limit: <strong>Max 4 OS</strong></li>
+            <li><strong>Fresh Auction</strong> — fast 10-player draft</li>
+            <li>5 Legend Judges · <strong>130 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="playing7" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-amber">PLAYING 7</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Playing 7 Auction</h2>
+          <div class="mode-card-purse mono">₹80 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>7 players</strong> · Pool: <strong>85 players</strong></li>
+            <li>Overseas Limit: <strong>Max 3 OS</strong></li>
+            <li><strong>Fresh Auction</strong> — 7-a-side tactical draft</li>
+            <li>5 Legend Judges · <strong>100 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="playing5" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-crimson">PLAYING 5</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Playing 5 Auction</h2>
+          <div class="mode-card-purse mono">₹60 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>5 players</strong> · Pool: <strong>60 players</strong></li>
+            <li>Overseas Limit: <strong>No Limit</strong></li>
+            <li><strong>Rapid-Fire Auction</strong> — core 5 squad</li>
+            <li>5 Legend Judges · <strong>80 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="playing11_40" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-emerald">P11 · ₹40 CR</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Playing 11 (₹40 Cr)</h2>
+          <div class="mode-card-purse mono">₹40 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>11 players</strong> · Pool: <strong>125 players</strong></li>
+            <li>Overseas Limit: <strong>Max 4 OS</strong></li>
+            <li><strong>Budget Draft</strong> · Marquee ₹2 Cr base</li>
+            <li>5 Legend Judges · <strong>140 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="playing12_40" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-gold">P12 · ₹40 CR</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Playing 12 (₹40 Cr)</h2>
+          <div class="mode-card-purse mono">₹40 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>12 players</strong> · Pool: <strong>150 players</strong></li>
+            <li>Overseas Limit: <strong>Max 4 OS</strong></li>
+            <li><strong>Budget XI + Sub</strong> · Marquee ₹2 Cr base</li>
+            <li>5 Legend Judges · <strong>150 pts max</strong></li>
+          </ul>
+        </button>
+
+        <button type="button" class="mode-card" data-pick-mode="impact7_30" role="radio" aria-checked="false">
+          <div class="mode-card-top">
+            <span class="badge badge-amber">IMPACT 7 · ₹30 CR</span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </div>
+          <h2>Impact 7 (₹30 Cr)</h2>
+          <div class="mode-card-purse mono">₹30 Cr Purse</div>
+          <ul class="mode-card-list">
+            <li>Buy <strong>7 players</strong> · Pool: <strong>90 players</strong></li>
+            <li>Overseas Limit: <strong>Max 3 OS</strong></li>
+            <li><strong>Budget Impact</strong> · Marquee ₹2 Cr base</li>
+            <li>5 Legend Judges · <strong>100 pts max</strong></li>
+          </ul>
+        </button>
+      </div>
+
+      <div class="mode-page-actions">
+        <div class="mode-selected-summary" id="modeSelectedSummary">
+          Selected: <strong>Mega Auction</strong> · ₹130 Cr Purse · 18–25 Players · Max 8 OS · 240 Pool
+        </div>
+        <button type="button" class="btn btn-emerald mode-start-btn" id="btnModeStartAuction">Start Auction →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- View 2: User Dashboard -->
+  <main id="viewDashboard" class="container hidden">
+    <div class="dash-header">
+      <div>
+        <div style="font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 700;">Manager Dashboard</div>
+        <h1>Welcome, <span id="dashManagerName">Manager</span></h1>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnChangeFormat">Change Auction Type</button>
+    </div>
+
+    <div class="dash-grid dash-grid-single">
+      <!-- Create Public / Private Room -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Create Auction Room</h2>
+            <p class="panel-sub">Choose <strong>Private</strong> (with password) or <strong>Public</strong> (open to online players). Unfilled teams auto-assign to AI bots.</p>
+          </div>
+        </div>
+
+        <form id="createRoomForm">
+          <div class="form-grid-2" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="roomName">Room Name (Proper name required)</label>
+              <input type="text" id="roomName" class="input" placeholder="e.g., Weekend Mega Auction" required minlength="3" maxlength="50">
+            </div>
+            <div class="field">
+              <label for="roomCustomCode">Custom Room ID (Optional)</label>
+              <input type="text" id="roomCustomCode" class="input mono" placeholder="Auto-generated" maxlength="12">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="roomVisibility">Room Visibility</label>
+              <select id="roomVisibility" class="select">
+                <option value="private" selected>Private (Password Protected)</option>
+                <option value="public">Public (Anyone Online Can Join)</option>
+              </select>
+            </div>
+            <div class="field" id="roomPasswordWrap">
+              <label for="roomPassword">Room Password</label>
+              <input type="password" id="roomPassword" class="input" placeholder="Min 3 chars for private room" minlength="3" maxlength="40">
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="roomTeamCount">Total Teams</label>
+              <select id="roomTeamCount" class="select">
+                <option value="15">15 Teams (All Classics)</option>
+                <option value="12">12 Teams</option>
+                <option value="10" selected>10 Teams</option>
+                <option value="8">8 Teams</option>
+                <option value="6">6 Teams</option>
+                <option value="4">4 Teams</option>
+                <option value="2">2 Teams</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roomTimer">Bid Timer</label>
+              <select id="roomTimer" class="select">
+                <option value="5">5 sec</option>
+                <option value="7">7 sec</option>
+                <option value="12">12 sec</option>
+                <option value="15" selected>15 sec</option>
+                <option value="20">20 sec</option>
+                <option value="25">25 sec</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roomAiBid">AI Team Bid</label>
+              <select id="roomAiBid" class="select">
+                <option value="yes" selected>Yes (AI Bids)</option>
+                <option value="no">No (Humans Only)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="roomBotDifficulty">AI Difficulty</label>
+              <select id="roomBotDifficulty" class="select">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+                <option value="expert">Expert</option>
+                <option value="legend">Legend</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Mode Rule</label>
+              <div class="input" id="roomAiBidHint" style="display:flex;align-items:center;font-size:12px;color:var(--text-secondary);">Unfilled teams bid using AI</div>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 14px;">
+            <div class="field">
+              <label>Total Purse per Team (Fixed)</label>
+              <div class="input mono locked-purse" id="roomPurseDisplay" style="display:flex;align-items:center;justify-content:space-between;color:var(--gold-bright);font-weight:700;">
+                <span>₹130 Cr</span>
+                <span class="badge badge-gold">FIXED</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="createOwnerName">Owner Name</label>
+              <input type="text" id="createOwnerName" class="input" maxlength="32" placeholder="Your team owner name">
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: 10px;">
+            <label>Selected Franchise</label>
+            <div class="input" id="selectedCreateTeamLabel" style="display:flex;align-items:center;gap:8px;color:var(--gold-bright);font-weight:700;">Pick a team below</div>
+          </div>
+
+          <div class="field" style="margin-bottom: 16px;">
+            <label>Select Team</label>
+            <div class="team-picker" id="createTeamPicker"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnCreateRoomSubmit">Create Room &amp; Enter Lobby</button>
+          <p id="createRoomError" style="color:#fca5a5;font-size:12.5px;margin:8px 0 0;"></p>
+        </form>
+      </section>
+    </div>
+
+    <!-- Live Public Rooms -->
+    <section class="panel" style="margin-top: 20px;">
+      <div class="panel-head" style="flex-wrap:wrap;">
+        <div>
+          <h2 class="panel-title">Live Public Rooms</h2>
+          <p class="panel-sub">Join open mock auctions hosted by online players — no password needed.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshPublicRooms">Refresh</button>
+      </div>
+      <div id="publicRoomsList" class="my-rooms-list"></div>
+    </section>
+
+    <section class="panel" style="margin-top: 20px;">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Your Rooms</h2>
+          <p class="panel-sub">Resume any active lobby or live auction you joined.</p>
+        </div>
+      </div>
+      <div id="myRoomsList" class="my-rooms-list"></div>
+    </section>
+  </main>
+
+  <!-- View 3: Auction Room (Lobby + Live Stage + Squads + Sold + Unsold + Trades) -->
+  <main id="viewRoom" class="container hidden">
+    <!-- Lobby Section -->
+    <section id="roomLobbySection" class="hidden">
+      <div class="lobby-banner">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <div class="badge badge-gold" id="lobbyTypeBadge">MEGA AUCTION · 18–25</div>
+            <div class="badge badge-slate" id="lobbyVisibilityBadge">PRIVATE</div>
+            <div class="badge badge-emerald" id="lobbyDifficultyBadge">AI: MEDIUM</div>
+          </div>
+          <h1 id="lobbyRoomName">Room Lobby</h1>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;color:var(--text-secondary);font-size:13px;">
+            <span>Room ID: <strong class="mono" id="lobbyRoomCode" style="color:var(--gold-bright);">------</strong></span>
+            <span>Total Purse: <strong class="mono" id="lobbyPurse">₹130.00 Cr</strong></span>
+            <span>Slots Filled: <strong class="mono" id="lobbySlotsSummary">1 / 10</strong></span>
+            <span>Timer: <strong class="mono" id="lobbyTimer">15s</strong></span>
+            <span>Rules: <strong>1 WK · 5 B+A · Max 8 OS</strong></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnLobbyShare">Share Invite Link</button>
+          <button type="button" class="btn btn-emerald hidden" id="btnStartAuction">Start Auction (AI Fills Open Teams)</button>
+        </div>
+      </div>
+
+      <!-- Joined Players List (with count + Host-only Remove button) -->
+      <section class="panel lobby-joined-panel" id="lobbyJoinedPanel" aria-label="Joined players">
+        <div class="panel-head" style="flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <h2 class="panel-title" style="font-size:17px;">Joined Players (<span id="lobbyJoinedCount">0</span> / <span id="lobbyJoinedCap">10</span>)</h2>
+            <p class="panel-sub" id="lobbyBotNotice" style="margin-top:2px;">Waiting for friends to join…</p>
+          </div>
+        </div>
+        <div class="slots-grid" id="lobbySlotsGrid"></div>
+      </section>
+
+      <!-- Notice shown for Fresh-Auction modes -->
+      <section class="panel lobby-no-ret hidden" id="lobbyNoRetentionNotice">
+        Fresh auction mode — <strong>no retentions</strong>. Every team starts with its full purse and builds its squad live!
+      </section>
+
+      <!-- Pre-Auction Retentions Panel -->
+      <section class="panel" id="lobbyRetentionPanel">
+        <div class="panel-head" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="panel-title">Player Retentions &amp; Purse Deduction</h2>
+          </div>
+          <select id="retTeamSelect" class="select" style="width:auto;min-width:190px;"></select>
+        </div>
+
+        <div class="ret-add-row" style="margin-bottom:12px;">
+          <div class="field" style="flex:1;min-width:200px;">
+            <label for="lobbyOwnerInput">Owner Name (for selected team)</label>
+            <input type="text" id="lobbyOwnerInput" class="input" maxlength="32" placeholder="Enter team owner name">
+          </div>
+        </div>
+
+        <div class="ret-mega-slabs hidden" id="retMegaSlabs" aria-label="Mega auction retention salary caps"></div>
+        <div class="ret-summary-strip" id="retSummaryStrip"></div>
+
+        <div class="ret-filter-bar">
+          <div class="ret-scope-toggle" role="group" aria-label="Retention player filter">
+            <button type="button" class="btn btn-primary btn-sm" id="btnRetFilterTeam">Team Players Only</button>
+          </div>
+          <input type="search" id="retSearchInput" class="input ret-search" placeholder="Search player name or role...">
+        </div>
+
+        <div class="ret-pool-head">
+          <span id="retPoolTitle" style="font-size:11.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);">Available Players</span>
+          <span id="retPoolCount" class="badge badge-slate">0</span>
+        </div>
+        <div id="retAvailableGrid" class="ret-pool-grid" style="margin-bottom:14px;"></div>
+
+        <div style="margin-bottom:12px;">
+          <button type="button" class="btn btn-primary btn-block" id="btnRetSaveTeam">Save &amp; Deduct Purse</button>
+        </div>
+
+        <div id="retDraftList" class="ret-draft-list"></div>
+      </section>
+    </section>
+
+    <!-- Live / Completed Section -->
+    <section id="roomLiveSection" class="hidden">
+
+      <!-- Post-Auction Workflow Strip -->
+      <div class="workflow-strip hidden" id="workflowStrip" aria-label="Auction workflow steps">
+        <span class="wf-step done">1. Auction</span>
+        <span class="wf-arrow">→</span>
+        <button type="button" class="wf-step" id="wfTradesBtn">2. Trades (<span id="wfTradeClock">05:00</span>)</button>
+        <span class="wf-arrow">→</span>
+        <button type="button" class="wf-step" id="wfCapBtn">3. Assign C/VC</button>
+        <span class="wf-arrow">→</span>
+        <button type="button" class="wf-step" id="wfXiBtn">4. Likely XI</button>
+        <span class="wf-arrow">→</span>
+        <button type="button" class="wf-step" id="wfWinnerBtn">5. Winner</button>
+      </div>
+
+      <nav class="tabs" aria-label="Auction room sections">
+        <button type="button" class="tab-btn active" data-tab="stage">Live Stage</button>
+        <button type="button" class="tab-btn" data-tab="squads">Team Squads</button>
+        <button type="button" class="tab-btn" data-tab="trades" id="tabBtnTrades">Trades</button>
+        <button type="button" class="tab-btn" data-tab="judges">Judges &amp; Results</button>
+        <button type="button" class="tab-btn" data-tab="sold">Sold (<span id="tabSoldCount">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="unsold">Unsold (<span id="tabUnsoldCount">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="queue">Upcoming Sets</button>
+      </nav>
+
+      <!-- Low Purse Siren Alert Banner -->
+      <div class="low-purse-banner hidden" id="lowPurseAlertBanner" role="alert" aria-live="assertive">
+        <div class="low-purse-banner-inner">
+          <span class="badge badge-amber" id="lowPurseAlertPulseCount">ALERT</span>
+          <div class="low-purse-copy">
+            <strong id="lowPurseAlertTitle">LOW PURSE SIREN ALERT</strong>
+            <span id="lowPurseAlertMsg">Your team purse is running low!</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnDismissLowPurse">OK</button>
+      </div>
+
+      <!-- Tab: Live Stage -->
+      <div id="tabStage">
+        <div class="arena-top-corners arena-heading-only">
+          <div class="arena-room-heading-row">
+            <span class="arena-heading-kicker">Live Arena</span>
+            <span class="arena-heading-sep">·</span>
+            <span class="arena-heading-main">Auction Room</span>
+          </div>
+          <!-- Red-Line Scrolling Ticker: Sold Player Name, Team & Price -->
+          <div class="sold-marquee-bar" id="soldMarqueeBar" aria-label="Sold players ticker">
+            <div class="sold-marquee-track" id="soldMarqueeTrack">
+              <div class="sold-marquee-group">
+                <span class="marquee-item"><span class="mk-dot">●</span> LIVE AUCTION — Sold players, teams &amp; prices scroll here live!</span>
+              </div>
+              <div class="sold-marquee-group" aria-hidden="true">
+                <span class="marquee-item"><span class="mk-dot">●</span> LIVE AUCTION — Sold players, teams &amp; prices scroll here live!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auction-arena">
+          <div class="arena-center">
+            <!-- Auctioneer Welcome Intro Card (plays before Player #1 bidding starts, skippable!) -->
+            <div class="auction-intro-card hidden" id="auctionIntroCard" role="region" aria-label="Auctioneer welcome intro">
+              <div class="intro-card-head">
+                <span class="intro-card-kicker"><span class="live-dot-inline"></span> Auctioneer Welcome</span>
+                <span class="intro-countdown-pill" id="introCountdownNum">Starts in 14s</span>
+              </div>
+              <p class="intro-card-copy">
+                "Good evening, ladies and gentlemen! Welcome to <strong>Mock IPL Auction with Friends</strong>! Get ready for fierce bids, smart strategies, and blockbuster signings. Let's begin today's auction!"
+                <span class="intro-hi">"शुभ संध्या! मॉक आईपीएल ऑक्शन विद फ्रेंड्स में आपका स्वागत है! बोलियों और रणनीति के महामुकाबले के लिए तैयार हो जाइए!"</span>
+              </p>
+              <div class="intro-card-actions">
+                <span style="font-size:11px;color:var(--text-muted);" id="introHintText">Bidding starts automatically after welcome speech</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSkipIntro">Skip Intro →</button>
+              </div>
+            </div>
+
+            <div class="spotlight-card arena-spotlight" id="spotlightCard">
+              <div class="rubber-stamp hidden" id="hammerOverlay">
+                <div class="stamp-ring">
+                  <div class="stamp-word" id="hammerStamp">SOLD</div>
+                  <div class="stamp-divider" id="hammerDivider"></div>
+                  <div class="stamp-sub" id="hammerSub">Sold to RCB</div>
+                  <div class="stamp-price" id="hammerPrice">₹12.00 Cr</div>
+                </div>
+              </div>
+
+              <div id="stagePlayerContent" class="arena-spotlight-inner">
+                <div class="arena-photo-wrap">
+                  <img id="stagePlayerPhoto" src="/static/assets/players/marquee.svg" alt="Player">
+                  <span class="portrait-set-tag" id="stagePlayerSet">MARQUEE</span>
+                </div>
+
+                <div class="arena-player-info">
+                  <div class="player-badges" id="stagePlayerBadges"></div>
+                  <h2 class="player-name arena-player-name" id="stagePlayerName">Waiting for Player</h2>
+                  <div class="player-strength-row">
+                    <span class="badge badge-gold hidden" id="stagePlayerStrength">Powerplay Expert</span>
+                    <span class="badge badge-slate hidden" id="stagePlayerWave"></span>
+                  </div>
+                  <div class="potential-row hidden" id="stagePotentialRow" aria-label="Player batting and bowling potential"></div>
+                  <div class="player-meta arena-player-meta">
+                    <span id="stagePlayerCountry">India</span>
+                    <span>•</span>
+                    <span id="stageLastTeam">Last Year: -</span>
+                    <span>•</span>
+                    <span>Base <strong class="mono" id="stageBasePrice" style="color:var(--gold-bright);">₹2.00 Cr</strong></span>
+                  </div>
+
+                  <div class="stats-grid arena-stats-grid" id="stageStatsGrid"></div>
+                  <div class="player-note arena-player-note" id="stagePlayerNote"></div>
+                </div>
+              </div>
+
+              <div id="stageCompletedContent" class="empty-state hidden" style="border:none;background:transparent;padding:24px 16px;">
+                <h2 class="panel-title" style="font-size:32px;color:var(--gold-bright);">Auction Completed</h2>
+                <p style="max-width:480px;margin:8px auto 14px;color:var(--text-secondary);">
+                  All teams finished or player pool complete! A <strong>5-minute Trade Window</strong> is now open and all <strong>5 Legend Judges</strong> have auto-scored every squad.
+                </p>
+                <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="btnCompleteOpenJudges">Open 5 Judges &amp; Winner</button>
+                  <button type="button" class="btn btn-emerald" id="btnCompleteOpenTrades">Open Trade Window</button>
+                  <button type="button" class="btn btn-ghost" id="btnCompleteExportPdf">Download PDF</button>
+                  <button type="button" class="btn btn-ghost" id="btnCompleteExportDocx">Download Word (.docx)</button>
+                  <button type="button" class="btn btn-ghost" id="btnCompleteViewSquads">View All Team Squads</button>
+                  <button type="button" class="btn btn-emerald hidden" id="btnCompleteAccel">Re-Auction Unsold</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sold-to-banner hidden" id="soldToBanner">
+              <strong id="soldToBannerText">Sold to RCB</strong>
+              <span id="soldToBannerMeta" class="mono">₹0.00 Cr</span>
+            </div>
+
+            <div class="arena-price-box">
+              <div class="timer-row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span style="text-transform:uppercase;color:var(--text-muted);" id="timerStatusLabel">Bid Clock</span>
+                  <span class="badge badge-crimson hidden" id="biddingWarBadge">BIDDING WAR</span>
+                  <span id="callingOutText" style="font-family:var(--font-display);letter-spacing:0.04em;color:var(--gold-bright);"></span>
+                </div>
+                <div class="timer-num" id="bidTimerNum">15s</div>
+              </div>
+              <div class="timer-bar-bg"><div class="timer-bar-fill" id="bidTimerBar" style="width:100%;"></div></div>
+              <div class="auctioneer-caption hidden" id="auctioneerCaptionBar" aria-live="polite">
+                <span class="mic-dot" aria-hidden="true"></span>
+                <span id="auctioneerCaptionText"></span>
+              </div>
+
+              <!-- Live 10-Team IPL Auction Hall: 10 Real Franchise Table Photos -->
+              <div class="hall-stage-wrap" id="hallStageWrap" aria-label="Live 10-team auction hall">
+                <div class="hall-tables-grid" id="hallTablesGrid"></div>
+              </div>
+
+              <div class="arena-bid-actions">
+                <button type="button" class="btn btn-pass-top" id="btnSkipPlayer" title="Pass on this player for your team only">Pass</button>
+                <button type="button" class="bid-paddle" id="btnPlaceBid" aria-label="Raise Auction Paddle">
+                  <span class="paddle-icon-wrap" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+                      <rect x="6" y="2" width="16" height="14" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2"></rect>
+                      <circle cx="14" cy="9" r="3" fill="currentColor"></circle>
+                      <rect x="12" y="16" width="4" height="9" rx="1.5" fill="currentColor"></rect>
+                      <line x1="9" y1="25.5" x2="19" y2="25.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
+                    </svg>
+                  </span>
+                  <span class="paddle-text-group">
+                    <span class="paddle-main" id="bidPaddleText">Raise Paddle</span>
+                    <span class="paddle-sub mono" id="bidPaddleSub">Tap to bid</span>
+                  </span>
+                </button>
+              </div>
+              <div id="bidHint" style="font-size:11px;color:var(--text-muted);text-align:center;"></div>
+
+              <div class="arena-ticker-host">
+                <div class="bid-feed arena-bid-feed" id="bidFeed"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single "All Teams" Option Box (opens modal with every team, players, prices & stats) -->
+        <div class="all-teams-option-wrap">
+          <button type="button" class="all-teams-trigger-btn" id="btnOpenAllTeamsModal">
+            <span class="at-btn-left">
+              <span class="at-btn-title">All Teams</span>
+              <span class="at-btn-sub" id="allTeamsBtnSub">View all 10 teams, bought players, prices &amp; purse</span>
+            </span>
+            <span class="at-btn-arrow">Open →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab: Team Squads -->
+      <div id="tabSquads" class="hidden">
+        <div class="filter-bar" style="justify-content:space-between;margin-bottom:12px;">
+          <div style="font-size:12.5px;color:var(--text-secondary);">Export every team's full squad (sorted High → Low price after auction ends):</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSquadExportPdf">Download All Teams (PDF)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnSquadExportDocx">Download All Teams (Word .docx)</button>
+          </div>
+        </div>
+        <div class="squad-selector" id="squadSelector"></div>
+        <div class="panel" id="squadDetailPanel"></div>
+      </div>
+
+      <!-- Tab: Post-Auction 5-Minute Trade Window -->
+      <div id="tabTrades" class="hidden">
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="panel-title">5-Minute Trade Window</h2>
+              <p class="panel-sub" id="tradeStatusText">Opens automatically when the auction ends. Swap players or cash between teams (format OS limits enforced).</p>
+            </div>
+            <div class="badge badge-gold mono" id="tradeTimerBadge" style="font-size:15px;padding:6px 12px;">05:00</div>
+          </div>
+
+          <form id="tradeForm" class="trade-form">
+            <div class="form-grid-2" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="tradeFromTeam">From Team</label>
+                <select id="tradeFromTeam" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="tradeToTeam">To Team</label>
+                <select id="tradeToTeam" class="select"></select>
+              </div>
+            </div>
+            <div class="form-grid-2" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="tradeDealMode">Deal Mode</label>
+                <select id="tradeDealMode" class="select">
+                  <option value="notebook">Auto Price-Diff / Cash Deal (Recommended)</option>
+                  <option value="direct_cash">Extra Cash Only (Ignore Player Price)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tradeCashDirection">Cash Direction</label>
+                <select id="tradeCashDirection" class="select">
+                  <option value="to_to_from">To pays From (From + / To −)</option>
+                  <option value="from_to_to">From pays To (From − / To +)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid-3" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="tradeGivenPlayer">Player Offered (From → To)</label>
+                <select id="tradeGivenPlayer" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="tradeReceivedPlayer">Player Requested (To → From)</label>
+                <select id="tradeReceivedPlayer" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="tradeCashCr">Cash Amount (₹ Cr)</label>
+                <input type="number" step="0.5" min="0" max="200" id="tradeCashCr" class="input mono" value="0">
+              </div>
+            </div>
+            <div id="tradePreviewBox" class="trade-preview-box"></div>
+            <button type="submit" class="btn btn-emerald" id="btnSubmitTrade">Execute Trade</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" style="font-size:18px;margin-bottom:10px;">Completed Trades</h3>
+          <div id="tradesLogWrap"></div>
+        </div>
+      </div>
+
+      <!-- Tab: 5 Legend Judges & Winner Leaderboard -->
+      <div id="tabJudges" class="hidden">
+        <div id="judgeWinnerBanner" class="winner-banner hidden"></div>
+
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="panel-title">5 Legend Judges Panel &amp; Leaderboard</h2>
+              <p class="panel-sub" id="judgeRulesSubtitle">Captain: 30 pts · Vice-Captain: 20 pts · Each other player: 10 pts · Mega Total: 200 pts</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-emerald hidden" id="btnAutoScoreJudges">Re-Run 5 Judges Score</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnJudgeExportPdf">PDF</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnJudgeExportDocx">Word (.docx)</button>
+            </div>
+          </div>
+
+          <div class="judges-strip judges-strip-5" id="judgesStrip"></div>
+          <div id="judgeLeaderboardWrap" style="margin-top:16px;"></div>
+        </div>
+
+        <!-- Biggest Buys Leaderboard -->
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Biggest Buys</h2>
+              <p class="panel-sub">Top 10 most expensive signings in this auction.</p>
+            </div>
+          </div>
+          <div id="biggestBuysWrap"></div>
+        </div>
+
+        <!-- Your Likely XI x All Teams -->
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Playing XI + 1 Impact Player — All Teams</h2>
+              <p class="panel-sub">Balanced strongest XI (max 4 OS when Indian options available) plus +1 Impact Sub, Captain (C) &amp; Vice-Captain (VC).</p>
+            </div>
+          </div>
+          <div id="allTeamsLikelyXiWrap" class="likely-xi-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="panel-title">Player-Wise Judges Scorecard</h2>
+              <p class="panel-sub">Select a franchise to pick Captain (30), Vice-Captain (20), and inspect or edit all 5 judges' scores.</p>
+            </div>
+            <select id="judgeTeamSelect" class="select" style="width:auto;min-width:210px;"></select>
+          </div>
+
+          <div id="judgeLeadershipBar" class="leadership-bar"></div>
+          <div id="judgePlayerScoreTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Sold Players -->
+      <div id="tabSold" class="hidden">
+        <div class="filter-bar">
+          <select id="soldFilterTeam" class="select" style="width:auto;min-width:170px;">
+            <option value="">All Teams</option>
+          </select>
+          <select id="soldFilterSet" class="select" style="width:auto;min-width:150px;">
+            <option value="">All Sets</option>
+            <option value="2Cr">₹2.00 Cr Set</option>
+            <option value="1.5Cr">₹1.50 Cr Set</option>
+            <option value="Bat">Batters</option>
+            <option value="WK">Wicketkeepers</option>
+            <option value="All">All-Rounders</option>
+            <option value="Fast">Fast Bowlers</option>
+            <option value="Spin">Spin Bowlers</option>
+          </select>
+          <select id="soldFilterRole" class="select" style="width:auto;min-width:150px;">
+            <option value="">All Roles</option>
+            <option value="BAT">BAT</option>
+            <option value="WK">WK</option>
+            <option value="ALL">ALL</option>
+            <option value="FAST">BOWL - FAST</option>
+            <option value="SPIN">BOWL - SPIN</option>
+          </select>
+        </div>
+        <div id="soldTableWrap"></div>
+      </div>
+
+      <!-- Tab: Unsold Players -->
+      <div id="tabUnsold" class="hidden">
+        <div class="filter-bar" style="justify-content:space-between;">
+          <select id="unsoldFilterSet" class="select" style="width:auto;min-width:160px;">
+            <option value="">All Sets</option>
+            <option value="2Cr">₹2.00 Cr Set</option>
+            <option value="1.5Cr">₹1.50 Cr Set</option>
+            <option value="Bat">Batters</option>
+            <option value="WK">Wicketkeepers</option>
+            <option value="All">All-Rounders</option>
+            <option value="Fast">Fast Bowlers</option>
+            <option value="Spin">Spin Bowlers</option>
+          </select>
+          <button type="button" class="btn btn-emerald btn-sm hidden" id="btnStartAccelerated">Re-Auction Unsold Players</button>
+        </div>
+        <div id="unsoldTableWrap"></div>
+      </div>
+
+      <!-- Tab: Upcoming Queue -->
+      <div id="tabQueue" class="hidden">
+        <div id="queueWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Mobile Bid Bar (shown on phones/tablets during live bidding) -->
+  <div class="mobile-bid-bar hidden" id="mobileBidBar">
+    <div class="mobile-bid-meta">
+      <div class="mobile-bid-cur" id="mobCurBid">₹0.00 Cr</div>
+      <div class="mobile-bid-purse" id="mobPurseLeft">Purse: ₹130.00 Cr</div>
+    </div>
+    <div class="mobile-bid-actions">
+      <button type="button" class="mobile-pass-btn" id="btnMobileSkip" title="Pass on this player for your team only">Pass</button>
+      <button type="button" class="btn btn-emerald mobile-bid-btn bid-paddle" id="btnMobileBid">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true" style="flex-shrink:0;">
+          <rect x="6" y="2" width="16" height="14" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2"></rect>
+          <circle cx="14" cy="9" r="3" fill="currentColor"></circle>
+          <rect x="12" y="16" width="4" height="9" rx="1.5" fill="currentColor"></rect>
+        </svg>
+        <span id="mobBidText">Raise Paddle</span>
+      </button>
+    </div>
+  </div>
+
+  <canvas id="fireworksCanvas" class="fireworks-canvas hidden" aria-hidden="true"></canvas>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/static/js/app.js?v=46"></script>
+</body>
+</html>

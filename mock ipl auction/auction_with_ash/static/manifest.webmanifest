@@ -1,0 +1,24 @@
+{
+  "name": "Mock IPL Auction with Friends",
+  "short_name": "IPL Auction",
+  "description": "Live Mega, Mini, Impact, Playing 11, 10, 7 & 5 IPL mock auction game with public/private rooms, real-time bidding wars, Hindi & English voice auctioneer, 5 AI difficulty levels, 5-min trade window, and 5 legend judges.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080d17",
+  "theme_color": "#d4a22f",
+  "icons": [
+    {
+      "src": "/static/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

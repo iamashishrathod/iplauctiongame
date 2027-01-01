@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080d17">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Control Desk — Mock IPL Auction with Friends</title>
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png?v=10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css?v=10">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+  <!-- Auth Gate -->
+  <main id="adminLoginView" class="admin-login-wrap">
+    <section class="admin-login-card">
+      <div class="login-card-header" style="margin-bottom:22px;">
+        <img src="/static/assets/auction_kings_logo.jpg?v=10" alt="Mock IPL Auction with Friends" class="login-gavel">
+        <div>
+          <h1 style="font-family:var(--font-display);font-size:28px;margin:0;text-transform:uppercase;line-height:1;">Control Desk</h1>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--text-secondary);">Restricted operator sign-in</p>
+        </div>
+      </div>
+
+      <form id="adminLoginForm" novalidate>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="admUser">Username</label>
+          <input type="text" id="admUser" class="input" autocomplete="username" required>
+        </div>
+        <div class="field" style="margin-bottom:18px;">
+          <label for="admPass">Password</label>
+          <input type="password" id="admPass" class="input" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <p id="admLoginErr" style="color:#fca5a5;font-size:12.5px;margin:10px 0 0;"></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Admin Dashboard -->
+  <div id="adminAppView" class="hidden">
+    <header class="topbar">
+      <div class="brand" style="cursor:default;">
+        <img src="/static/assets/auction_kings_logo.jpg?v=10" alt="Mock IPL Auction with Friends" class="brand-mark">
+        <div>
+          <div class="brand-title">Mock IPL Auction with Friends</div>
+          <div class="brand-sub">Control Desk</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="/" class="btn btn-ghost btn-sm" style="text-decoration:none;">Open Arena</a>
+        <button type="button" class="btn btn-danger btn-sm" id="btnAdmLogout">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs" aria-label="Admin sections">
+        <button type="button" class="tab-btn active" data-adm-tab="overview">Overview</button>
+        <button type="button" class="tab-btn" data-adm-tab="teams">Teams &amp; Purse</button>
+        <button type="button" class="tab-btn" data-adm-tab="players">Players &amp; Stats</button>
+        <button type="button" class="tab-btn" data-adm-tab="settings">Auction Rules</button>
+        <button type="button" class="tab-btn" data-adm-tab="rooms">Rooms Monitor</button>
+      </nav>
+
+      <!-- Tab: Overview -->
+      <section id="admTabOverview">
+        <div class="admin-kpi-grid" id="admKpis"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Players By Auction Set</h2>
+              <p class="panel-sub">Distribution of active players across auction sets.</p>
+            </div>
+          </div>
+          <div class="set-chips" id="admSetBreakdown"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Teams & Purse -->
+      <section id="admTabTeams" class="hidden">
+        <div class="admin-split">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" id="teamFormTitle">Add Team</h2>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btnTeamReset">Cancel Edit</button>
+            </div>
+            <form id="teamForm">
+              <input type="hidden" id="teamEditId">
+              <div class="field" style="margin-bottom:10px;">
+                <label for="teamName">Team Name</label>
+                <input type="text" id="teamName" class="input" placeholder="e.g., Kochi Tuskers" required>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="field">
+                  <label for="teamShort">Short Code</label>
+                  <input type="text" id="teamShort" class="input mono" maxlength="6" placeholder="CSK" required>
+                </div>
+                <div class="field">
+                  <label for="teamCity">City</label>
+                  <input type="text" id="teamCity" class="input" placeholder="Chennai">
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="field">
+                  <label for="teamPurse">Auction Purse (₹ Cr)</label>
+                  <input type="number" id="teamPurse" class="input mono" step="0.5" min="5" max="500" value="130" required>
+                </div>
+                <div class="field">
+                  <label for="teamPrimary">Primary Color</label>
+                  <input type="color" id="teamPrimary" class="input" value="#d4a22f" style="height:40px;padding:4px;">
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="teamLogoUrl">Logo URL or Upload</label>
+                <div class="upload-row">
+                  <img id="teamLogoPreview" src="/static/assets/teams/csk.png" alt="" class="upload-preview" style="object-fit:contain;">
+                  <input type="text" id="teamLogoUrl" class="input" placeholder="/static/uploads/...">
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="teamLogoFile">Upload Logo File (PNG/JPG/WEBP)</label>
+                <input type="file" id="teamLogoFile" class="input" accept="image/png,image/jpeg,image/webp,image/gif">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="btnTeamSave">Save Team</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">All Franchises</h2>
+                <p class="panel-sub">Manage logos, names, and team auction purses.</p>
+              </div>
+            </div>
+
+            <div class="bulk-purse-bar">
+              <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Set purse for ALL teams:</span>
+              <input type="number" id="bulkPurseInput" class="input mono" value="130" step="1" min="5" max="500" style="width:110px;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnApplyBulkPurse">Apply to All</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Team</th><th>City</th><th>Purse</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="admTeamsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Players & Stats -->
+      <section id="admTabPlayers" class="hidden">
+        <div class="admin-split">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" id="playerFormTitle">Add Player</h2>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btnPlayerReset">Cancel Edit</button>
+            </div>
+            <form id="playerForm">
+              <input type="hidden" id="playerEditId">
+              <div class="field" style="margin-bottom:10px;">
+                <label for="plName">Player Name</label>
+                <input type="text" id="plName" class="input" required placeholder="e.g., Virat Kohli">
+              </div>
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="field">
+                  <label for="plCountry">Country</label>
+                  <input type="text" id="plCountry" class="input" value="India" required>
+                </div>
+                <div class="field">
+                  <label for="plLastTeam">Last Year Team</label>
+                  <input type="text" id="plLastTeam" class="input" placeholder="RCB">
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="field">
+                  <label for="plRole">Role</label>
+                  <select id="plRole" class="select">
+                    <option value="BAT">BAT (Batsman)</option>
+                    <option value="WK">WK (Wicketkeeper)</option>
+                    <option value="ALL">ALL (All-Rounder)</option>
+                    <option value="BOWL">BOWL (Bowler)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="plBowlStyle">Bowling Style</label>
+                  <select id="plBowlStyle" class="select">
+                    <option value="NA">None / N/A</option>
+                    <option value="FAST">FAST</option>
+                    <option value="SPIN">SPIN</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="field">
+                  <label for="plSet">Auction Set</label>
+                  <select id="plSet" class="select">
+                    <option value="2Cr">₹2.00 Cr Set</option>
+                    <option value="1.5Cr">₹1.50 Cr Set</option>
+                    <option value="Bat">Batters</option>
+                    <option value="WK">Wicketkeepers</option>
+                    <option value="All">All-Rounders</option>
+                    <option value="Fast">Fast Bowlers</option>
+                    <option value="Spin">Spin Bowlers</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="plBase">Base Price (₹ Cr)</label>
+                  <input type="number" id="plBase" class="input mono" step="0.05" min="0.1" max="20" value="1.00" required>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="plRating">AI Valuation Rating (50-99, hidden from players)</label>
+                <input type="number" id="plRating" class="input mono" min="50" max="99" value="82">
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="plPhotoUrl">Player Photo URL or Upload</label>
+                <div class="upload-row">
+                  <img id="plPhotoPreview" src="/static/assets/players/bat.svg" alt="" class="upload-preview">
+                  <input type="text" id="plPhotoUrl" class="input" placeholder="/static/uploads/...">
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="plPhotoFile">Upload Photo File (PNG/JPG/WEBP)</label>
+                <input type="file" id="plPhotoFile" class="input" accept="image/png,image/jpeg,image/webp,image/gif">
+              </div>
+
+              <div class="stats-heading" style="margin-top:14px;">Last Year Performance Data</div>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <div class="field"><label for="stMatches">Matches</label><input type="number" id="stMatches" class="input mono" value="14" min="0"></div>
+                <div class="field"><label for="stRuns">Runs</label><input type="number" id="stRuns" class="input mono" value="0" min="0"></div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <div class="field"><label for="stAvg">Average</label><input type="number" id="stAvg" class="input mono" step="0.1" value="0" min="0"></div>
+                <div class="field"><label for="stSr">Strike Rate</label><input type="number" id="stSr" class="input mono" step="0.1" value="0" min="0"></div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <div class="field"><label for="stWickets">Wickets</label><input type="number" id="stWickets" class="input mono" value="0" min="0"></div>
+                <div class="field"><label for="stEcon">Economy</label><input type="number" id="stEcon" class="input mono" step="0.01" value="0" min="0"></div>
+              </div>
+              <div class="form-grid-2" style="margin-bottom:14px;">
+                <div class="field"><label for="stBest">Best Figures/Score</label><input type="text" id="stBest" class="input" value="-"></div>
+                <div class="field"><label for="stNote">Highlight Note</label><input type="text" id="stNote" class="input" placeholder="Orange Cap / Death specialist"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btnPlayerSave">Save Player</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="panel-title">Player Pool</h2>
+                <p class="panel-sub">Filter, edit photos, base prices, roles, and last-year stats.</p>
+              </div>
+              <input type="search" id="admPlayerSearch" class="input" placeholder="Search player name..." style="width:220px;">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Player</th><th>Role</th><th>Set</th><th>Base</th><th>Last Year Stats</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="admPlayersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Add Up To 50 Players -->
+        <div class="panel" style="margin-top:20px;">
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="panel-title">Bulk Add Players (Up to 50 at once)</h2>
+              <p class="panel-sub">Paste CSV lines, edit up to 50 rows directly, or load a ready 50-player starter batch and save in one click.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnBulkAdd10">+10 Rows</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnBulk50Blank">50 Blank Rows</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnBulkLoadSample50">Load 50 Ready IPL Players</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnBulkClear">Clear</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:14px;">
+            <label for="bulkCsvInput">Quick CSV Paste (one player per line, max 50)</label>
+            <textarea id="bulkCsvInput" class="input mono" rows="3" placeholder="Name,Country,Role(BAT/WK/ALL/BOWL),BowlStyle(FAST/SPIN/NA),Set(Marquee/Bat/All/WK/Fast/Spin),BaseCr,LastTeam,Matches,Runs,Avg,SR,Wickets,Econ,Best,Note"></textarea>
+            <div style="display:flex;gap:8px;margin-top:6px;align-items:center;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnParseCsv">Load CSV Into Grid</button>
+              <span style="font-size:11.5px;color:var(--text-muted);" id="bulkRowCounter">0 / 50 rows ready</span>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="max-height:420px;overflow:auto;">
+            <table style="min-width:1050px;">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Country</th>
+                  <th>Role</th>
+                  <th>Bowl</th>
+                  <th>Set</th>
+                  <th>Base Cr</th>
+                  <th>Prev Team</th>
+                  <th>M</th>
+                  <th>Runs</th>
+                  <th>SR</th>
+                  <th>Wkts</th>
+                  <th>Econ</th>
+                  <th>Rtg</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="bulkPlayersBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="btnBulkSaveAll">Save All Players (Bulk)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Auction Rules -->
+      <section id="admTabSettings" class="hidden">
+        <div class="panel" style="max-width:560px;">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Default Auction Rules</h2>
+              <p class="panel-sub">Controls defaults for newly created Mega and Mini rooms.</p>
+            </div>
+          </div>
+          <form id="settingsForm">
+            <div class="form-grid-2" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="setMegaPurse">Mega Purse (₹ Cr)</label>
+                <input type="number" id="setMegaPurse" class="input mono" step="1" min="20" max="500" required>
+              </div>
+              <div class="field">
+                <label for="setMiniPurse">Mini Purse (₹ Cr)</label>
+                <input type="number" id="setMiniPurse" class="input mono" step="1" min="10" max="500" required>
+              </div>
+            </div>
+            <div class="form-grid-2" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="setMegaMax">Mega Max Players</label>
+                <input type="number" id="setMegaMax" class="input mono" min="11" max="25" required>
+              </div>
+              <div class="field">
+                <label for="setMiniMax">Mini Max Players</label>
+                <input type="number" id="setMiniMax" class="input mono" min="8" max="25" required>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:18px;">
+              <label for="setDefaultTimer">Default Bid Timer (seconds)</label>
+              <input type="number" id="setDefaultTimer" class="input mono" min="8" max="45" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Rules</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab: Rooms Monitor -->
+      <section id="admTabRooms" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Rooms Monitor</h2>
+              <p class="panel-sub">Room passwords and user phone numbers are intentionally never exposed here.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshRooms">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Room ID</th><th>Name</th><th>Type</th><th>Players</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="admRoomsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

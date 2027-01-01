@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="KEEPER">
+  <defs>
+    <linearGradient id="pbg_wk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#332418"/>
+      <stop offset="100%" stop-color="#120c08"/>
+    </linearGradient>
+    <radialGradient id="spot_wk" cx="50%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#120c08" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="280" fill="url(#pbg_wk)"/>
+  <rect width="240" height="280" fill="url(#spot_wk)"/>
+  <!-- subtle diagonal jersey stripes -->
+  <path d="M-20 200 L260 60 L260 95 L-20 235 Z" fill="#f59e0b" opacity="0.06"/>
+  <path d="M-20 245 L260 105 L260 120 L-20 260 Z" fill="#ffffff" opacity="0.04"/>
+  <!-- athlete silhouette -->
+  <circle cx="120" cy="100" r="34" fill="#0d1526" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.55"/>
+  <path d="M52 260 C54 188 82 156 120 156 C158 156 186 188 188 260 Z" fill="#0d1526" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.45"/>
+  <path d="M98 158 L120 186 L142 158" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+  <path d="M158 100 C158 88 182 88 182 100 V126 C182 135 158 135 158 126 Z" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0.78"/>
+  <rect x="70" y="218" width="100" height="28" rx="6" fill="#070c16" fill-opacity="0.82" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="120" y="236" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="1.8" fill="#f59e0b">KEEPER</text>
+</svg>
